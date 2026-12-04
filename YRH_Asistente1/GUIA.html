@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cuaderno de clase para construir paso a paso un agente de IA web con PHP, JavaScript, HTML y CSS.">
+  <title>Clase 01 · Mi primer agente con IA</title>
+  <style>
+    :root{color-scheme:light;--ink:#172331;--muted:#526273;--paper:#f4f7fa;--card:#fff;--line:#d9e1e8;--blue:#155eef;--teal:#087e76;--gold:#fff4d6;--green:#e8f7ef;--shadow:0 12px 32px #1723310d}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{padding:clamp(2rem,6vw,5rem) max(1.2rem,calc((100% - 1020px)/2));background:#102a43;color:#fff}
+    header p{color:#c8d8e7;max-width:720px} .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:700;color:#82d9cf}
+    h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin:.3rem 0 1rem} h2{line-height:1.2;margin-top:0} h3{margin-bottom:.3rem}
+    main{max-width:1020px;margin:2rem auto;padding:0 1.2rem} section,.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,3vw,2rem);margin:1.2rem 0;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.tile{padding:1rem;border:1px solid var(--line);border-radius:12px;background:#fbfdff}
+    .tag{display:inline-block;border-radius:999px;padding:.15rem .7rem;background:#e7efff;color:#1746a2;font-size:.85rem;font-weight:700}
+    .callout{padding:1rem 1.2rem;border-left:4px solid var(--teal);background:#eaf8f6;border-radius:8px}.money{background:var(--gold);border-left-color:#d79a00}.success{background:var(--green);border-left-color:#18864b}
+    code,pre{font-family:Consolas,"Courier New",monospace} code{background:#edf1f5;border-radius:4px;padding:.1rem .3rem} pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102a43;color:#edf6ff;padding:1rem;border-radius:10px}pre code{background:transparent;color:inherit;padding:0;border-radius:0}.commands{list-style:none;padding:0;counter-reset:cmd}.commands li{counter-increment:cmd;display:flex;gap:.8rem;align-items:flex-start;margin:.55rem 0}.commands li::before{content:counter(cmd);flex:0 0 1.7rem;height:1.7rem;text-align:center;border-radius:50%;background:#d8e7ff;color:#102a43;font-weight:800;line-height:1.7rem}.commands code{display:block;flex:1;background:#102a43;color:#fff;border:1px solid #60778b;padding:.55rem .75rem;border-radius:7px;font-size:1rem}
+    ol li,ul li{margin:.45rem 0}.checkpoint{padding:1rem;border:1px dashed #98a9b8;border-radius:10px;margin-top:1rem}.checkpoint label{display:flex;gap:.7rem;align-items:flex-start}
+    .audit{border-left:3px solid var(--blue);padding:.4rem 0 .4rem 1rem;margin:1rem 0;color:var(--muted)} footer{max-width:1020px;margin:auto;padding:1rem 1.2rem 3rem;color:var(--muted);font-size:.9rem} a{color:#124cbb}
+    @media print{body{background:#fff}section,.step{box-shadow:none;break-inside:avoid}header{background:#fff;color:var(--ink);padding:1rem}header p{color:var(--muted)}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Cuaderno de clase · IA aplicada · 01</div>
+  <h1>Mi primer agente con IA</h1>
+    <p>Lo construiremos juntos, paso a paso, usando Visual Studio Code. Tú escribirás y ejecutarás el proyecto; yo explicaré cada pieza, revisaré lo que observes y mantendré aquí el registro de decisiones y cambios.</p>
+  <span class="tag">PHP · JavaScript · HTML5 · CSS · API</span>
+</header>
+<main>
+  <section>
+    <h2>La misión de hoy</h2>
+    <p>Crear un asistente web sencillo que recibe una pregunta, la envía desde el navegador a un servidor PHP y devuelve una respuesta de un modelo de IA.</p>
+    <div class="grid">
+      <div class="tile"><strong>HTML y CSS</strong><br>La pantalla del chat.</div>
+      <div class="tile"><strong>JavaScript</strong><br>Envía la pregunta y actualiza la pantalla.</div>
+      <div class="tile"><strong>PHP</strong><br>Valida la entrada y llama al proveedor de IA.</div>
+      <div class="tile"><strong>API</strong><br>El servicio externo que genera la respuesta.</div>
+    </div>
+    <p class="callout"><strong>¿Qué hace que sea un agente?</strong> En esta primera versión, el término se usa en sentido introductorio: recibe una meta en lenguaje natural, consulta un modelo y responde. Más adelante podremos añadir memoria, herramientas y acciones con límites.</p>
+  </section>
+
+  <section>
+    <h2>Herramienta de clase: Visual Studio Code</h2>
+    <p>Usaremos <strong>Visual Studio Code</strong> para crear y editar los archivos. Abre VS Code, selecciona <strong>Archivo → Abrir carpeta…</strong> y elige <code>C:\Users\carlo\Desktop\CLASES\IA\AGENTES\agente-estudio</code>. En el panel Explorador aparecerán las carpetas <code>public</code> y <code>src</code>. Para crear un archivo, haz clic derecho sobre la carpeta correspondiente y selecciona <strong>Nuevo archivo</strong>.</p>
+    <p>PowerShell se usará para crear carpetas o ejecutar comandos; el código HTML, CSS, JavaScript y PHP se escribirá en VS Code.</p>
+  </section>
+
+  <section>
+    <h2>La opción gratuita: modelo local con Ollama</h2>
+    <p>Trabajaremos con <strong>Ollama instalado en tu ordenador</strong> y un modelo abierto descargado para ejecutarse localmente. Ollama expone una API local; nuestro PHP la consultará y el navegador seguirá hablando solo con PHP. Así no necesitamos contratar una API de pago ni crear una clave API para esta clase.</p>
+    <p class="callout success"><strong>Coste del proveedor: 0 € en esta ruta local.</strong> Ollama puede ejecutarse en Windows 10 o posterior. El modelo ocupa espacio en disco, descargarlo consume datos de Internet y ejecutarlo usa los recursos y la electricidad de tu ordenador. La velocidad dependerá de la memoria y el hardware. No usaremos modelos alojados en la nube.</p>
+    <p>Referencias oficiales: <a href="https://ollama.com/download/windows" target="_blank" rel="noopener">descarga de Ollama para Windows</a> · <a href="https://docs.ollama.com/api/introduction" target="_blank" rel="noopener">documentación de su API</a>. Elegiremos un modelo pequeño después de revisar qué equipo tenemos.</p>
+    <p class="callout"><strong>Seguridad:</strong> no habrá clave del proveedor que proteger. Aun así, PHP validará los mensajes y el servicio local se usará solo en este ordenador durante el aprendizaje. No expongas la API local a Internet.</p>
+  </section>
+
+  <section>
+    <h2>Ruta del curso</h2>
+    <ol>
+      <li><strong>Hoy, paso 1:</strong> definir el alcance y preparar la carpeta del proyecto.</li>
+      <li>Construir la interfaz HTML y CSS.</li>
+      <li>Programar el envío y la respuesta con JavaScript.</li>
+      <li>Crear el endpoint PHP y validar entradas.</li>
+      <li>Conectar PHP con la API local de Ollama.</li>
+      <li>Probar errores, revisar seguridad y documentar el resultado.</li>
+    </ol>
+    <p>Avanzaremos una etapa cada vez. Primero revisaremos que Ollama y PHP funcionan en tu ordenador; luego conectaremos la interfaz a la API local.</p>
+  </section>
+
+  <article class="step">
+    <span class="tag">PASO 1 · Lo haces tú</span>
+    <h2>Definir el agente y preparar el proyecto</h2>
+    <h3>1.1 Define su trabajo</h3>
+    <p>Para aprender sin añadir complejidad, empezaremos con un <strong>asistente de estudio</strong>: contesta preguntas generales de programación con explicaciones breves y amables. No tendrá memoria ni ejecutará acciones en esta primera versión.</p>
+    <p>Escribe en tus notas una frase para cada punto:</p>
+    <ul>
+      <li>¿Quién lo usará?</li><li>¿Qué tipo de pregunta sí debe responder?</li><li>¿Qué debe hacer cuando no sepa algo?</li>
+    </ul>
+    <h3>1.2 Crea las carpetas</h3>
+    <p>En PowerShell, copia y ejecuta <strong>una línea cada vez</strong>. Después de cada línea, pulsa <kbd>Enter</kbd>:</p>
+    <ol class="commands">
+      <li><code>Set-Location "C:\Users\carlo\Desktop\CLASES\IA\AGENTES"</code></li>
+      <li><code>New-Item -ItemType Directory -Name "agente-estudio"</code></li>
+      <li><code>Set-Location "agente-estudio"</code></li>
+      <li><code>New-Item -ItemType Directory -Name "public"</code></li>
+      <li><code>New-Item -ItemType Directory -Name "src"</code></li>
+    </ol>
+    <p><strong>Importante:</strong> copia solo el texto dentro de cada recuadro, sin los números. La primera línea te lleva a la carpeta de clase; las siguientes crean el proyecto y sus subcarpetas, una por comando.</p>
+    <p>El resultado esperado es:</p>
+    <pre><code>AGENTES/
+└── agente-estudio/
+    ├── public/   # HTML, CSS y JavaScript visibles desde el navegador
+    └── src/      # PHP del servidor; aquí irá la lógica privada</code></pre>
+    <p><strong>Por qué separamos:</strong> el navegador necesita servir los archivos de <code>public</code>. La clave y la lógica de servidor no deben publicarse junto con ellos. En un despliegue real, configuraremos la raíz pública del servidor para que apunte a esa carpeta.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> He creado <code>agente-estudio/public</code> y <code>agente-estudio/src</code>.</label>
+      <label><input type="checkbox"> Puedo explicar en una frase qué hace mi asistente y qué no hace todavía.</label>
+      <p><strong>Tu turno:</strong> ejecuta el paso 1 y dime qué salida te mostró PowerShell, o pega el error exacto si apareció alguno. No compartas ninguna clave API.</p>
+    </div>
+    <h3>1.3 Comprueba el resultado</h3>
+    <p>Estos comandos solo preparan carpetas; todavía no hay una página que abrir ni un agente que responda. Para comprobar que la estructura está creada, ejecuta:</p>
+    <ol class="commands">
+      <li><code>Get-Location</code></li>
+      <li><code>Get-ChildItem</code></li>
+    </ol>
+    <p>En la primera respuesta, la ruta debe terminar en <code>AGENTES\agente-estudio</code>. En la lista deben aparecer las carpetas <code>public</code> y <code>src</code>. Si ves eso, el paso 1 funcionó. El siguiente paso de clase será crear una página inicial dentro de <code>public</code> para que haya algo visible en el navegador.</p>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 2 · Lo haces tú</span>
+    <h2>Crear la primera pantalla del asistente</h2>
+    <p>Ahora sí habrá algo visible en el navegador. Haremos dos archivos: <code>public/index.html</code> contiene la estructura y <code>public/style.css</code> su apariencia. Esta pantalla es todavía una maqueta: el botón no responde hasta que añadamos JavaScript.</p>
+    <h3>2.1 Crea el HTML</h3>
+    <p>En el Explorador de VS Code, haz clic derecho en <code>public</code> y selecciona <strong>Nuevo archivo</strong>. Escribe <code>index.html</code> como nombre. Abre el archivo, pega este contenido y guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>:</p>
+    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Asistente de estudio&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="chat-card"&gt;
+    &lt;p class="eyebrow"&gt;AGENTE DE IA · CLASE 01&lt;/p&gt;
+    &lt;h1&gt;Asistente de estudio&lt;/h1&gt;
+    &lt;p class="intro"&gt;Pregunta sobre programación y aprenderemos paso a paso.&lt;/p&gt;
+    &lt;section class="conversation" aria-live="polite"&gt;
+      &lt;p class="welcome"&gt;¡Hola! Cuando conectemos el agente, aquí aparecerán las respuestas.&lt;/p&gt;
+    &lt;/section&gt;
+    &lt;form&gt;
+      &lt;label for="question"&gt;Tu pregunta&lt;/label&gt;
+      &lt;textarea id="question" name="question" rows="3" maxlength="500" required placeholder="Por ejemplo: ¿qué es una variable?"&gt;&lt;/textarea&gt;
+      &lt;button type="button"&gt;Enviar pregunta&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;p class="note"&gt;Versión de aprendizaje · todavía sin conexión a la IA&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <h3>2.2 Crea el CSS</h3>
+    <p>En VS Code, haz clic derecho en <code>public</code>, selecciona <strong>Nuevo archivo</strong> y llámalo <code>style.css</code>. Pega estos estilos y guarda:</p>
+    <pre><code>* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 32px 16px;
+  display: grid;
+  place-items: center;
+  background: #eef3f8;
+  color: #172331;
+  font-family: Arial, sans-serif;
+}
+.chat-card {
+  width: min(100%, 640px);
+  padding: 32px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 36px #17233118;
+}
+.eyebrow { color: #087e76; font-size: 12px; font-weight: bold; letter-spacing: .12em; }
+h1 { margin-bottom: 8px; }
+.intro, .note { color: #526273; }
+.conversation { min-height: 120px; margin: 24px 0; padding: 16px; border-radius: 12px; background: #f4f7fa; }
+.welcome { color: #526273; }
+.user-message { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #e7efff; overflow-wrap: anywhere; }
+.status { color: #526273; font-size: 14px; }
+form { display: grid; gap: 10px; }
+textarea { width: 100%; padding: 12px; border: 1px solid #bdc9d4; border-radius: 8px; font: inherit; resize: vertical; }
+button { justify-self: start; padding: 11px 18px; border: 0; border-radius: 8px; background: #155eef; color: white; font: inherit; font-weight: bold; }
+.note { margin-bottom: 0; font-size: 13px; }</code></pre>
+    <h3>2.3 Ábrelo y comprueba la pantalla</h3>
+    <p>Desde PowerShell, ejecuta:</p>
+    <pre><code>Start-Process .\public\index.html</code></pre>
+    <p>Debe abrirse una página titulada <strong>Asistente de estudio</strong>, con una caja para escribir y un botón azul. Es normal que al pulsar el botón todavía no ocurra nada: en el siguiente paso añadiremos el comportamiento con JavaScript.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Creé y guardé <code>public/index.html</code>.</label>
+      <label><input type="checkbox"> Creé y guardé <code>public/style.css</code>.</label>
+      <label><input type="checkbox"> Abrí la página y veo el diseño con el botón azul.</label>
+      <p><strong>Tu turno:</strong> haz estos pasos y dime si ves la pantalla. Si no se abre o aparece sin estilos, dime el mensaje exacto y revisamos antes de avanzar.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 3 · Lo haces tú</span>
+    <h2>Hacer que JavaScript lea la pregunta</h2>
+    <p>Ahora conectaremos el formulario con JavaScript. Este paso comprueba que el navegador puede leer la pregunta y actualizar la conversación. Aún no genera una respuesta de IA.</p>
+    <h3>3.1 Cambia el botón a envío de formulario</h3>
+    <p>En VS Code, haz clic en <code>public/index.html</code> en el Explorador. Busca la línea del botón y reemplázala por esta. Guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>:</p>
+    <pre><code>&lt;button type="submit"&gt;Enviar pregunta&lt;/button&gt;</code></pre>
+    <p>Comprueba también que justo antes de <code>&lt;/body&gt;</code> esté esta línea para cargar el archivo JavaScript:</p>
+    <pre><code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code></pre>
+    <h3>3.2 Crea el archivo JavaScript</h3>
+    <p>En VS Code, haz clic derecho en <code>public</code>, selecciona <strong>Nuevo archivo</strong> y llámalo <code>app.js</code>. Pega el código y guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>:</p>
+    <pre><code>const form = document.querySelector("form");
+const question = document.querySelector("#question");
+const conversation = document.querySelector(".conversation");
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const text = question.value.trim();
+  if (text.length === 0) {
+    question.focus();
+    return;
+  }
+
+  const message = document.createElement("p");
+  message.className = "user-message";
+  message.textContent = text;
+  conversation.appendChild(message);
+
+  const status = document.createElement("p");
+  status.className = "status";
+  status.textContent = "Pregunta recibida por la interfaz. En el siguiente paso la enviaremos a PHP y Ollama.";
+  conversation.appendChild(status);
+
+  question.value = "";
+  question.focus();
+});</code></pre>
+    <h3>3.3 Recarga y comprueba</h3>
+    <p>Abre o vuelve a la pestaña de <code>index.html</code> y recarga con <kbd>Ctrl</kbd> + <kbd>R</kbd>. Escribe una pregunta y pulsa el botón. Debe aparecer tu texto en una burbuja azul y el aviso de que todavía no se ha enviado al modelo. Ese aviso demuestra que JavaScript funcionó; no es una respuesta generada por IA.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Cambié el botón a <code>type="submit"</code> y añadí el enlace a <code>app.js</code>.</label>
+      <label><input type="checkbox"> Creé <code>public/app.js</code> y guardé el código.</label>
+      <label><input type="checkbox"> Al enviar, mi pregunta aparece y la caja se limpia.</label>
+      <p><strong>Tu turno:</strong> prueba una pregunta corta y dime qué aparece. Si no cambia nada, abre las herramientas del navegador con <kbd>F12</kbd>, entra en <strong>Consola</strong> y copia el error en rojo.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 4 · Preparar la API local</span>
+    <h2>Instalar y comprobar Ollama</h2>
+    <p>La aplicación web aún no está conectada a una IA. Primero necesitamos el servicio local que alojará el modelo y ofrecerá la API en tu ordenador. Usaremos Ollama para Windows, sin cuenta ni clave de API en esta ruta local.</p>
+    <h3>4.1 Instala Ollama</h3>
+    <ol>
+      <li>Abre la <a href="https://ollama.com/download/windows" target="_blank" rel="noopener">página oficial de descarga para Windows</a>.</li>
+      <li>Descarga y ejecuta el instalador oficial, siguiendo sus instrucciones.</li>
+      <li>Al terminar, abre la aplicación Ollama desde el menú Inicio y déjala ejecutándose.</li>
+    </ol>
+    <p>La descarga del instalador y el uso local no requieren pagar una API. Descargar modelos usará espacio y datos de Internet; esperaremos a comprobar el servicio antes de elegir uno.</p>
+    <h3>4.2 Comprueba que PowerShell reconoce Ollama</h3>
+    <p>Abre una terminal nueva en VS Code con <strong>Terminal → Nueva terminal</strong> y ejecuta:</p>
+    <pre><code>ollama --version</code></pre>
+    <p>Debe mostrar un número de versión. Si aparece que el comando no se reconoce, cierra y vuelve a abrir VS Code; si persiste, dime el error antes de avanzar.</p>
+    <h3>4.3 Comprueba la API local</h3>
+    <p>Con la aplicación Ollama abierta, ejecuta esta consulta de solo lectura:</p>
+    <pre><code>Invoke-RestMethod -Uri "http://localhost:11434/api/tags" -Method Get | ConvertTo-Json -Depth 5</code></pre>
+    <p>Debe devolver un objeto JSON con una lista llamada <code>models</code>. Si todavía no descargaste modelos, puede estar vacía: eso significa que la API responde y luego elegiremos un modelo. No uses modelos alojados en la nube ni claves API.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Ollama está instalado y abierto.</label>
+      <label><input type="checkbox"> <code>ollama --version</code> muestra una versión.</label>
+      <label><input type="checkbox"> La consulta a <code>localhost:11434/api/tags</code> devuelve JSON.</label>
+      <p><strong>Tu turno:</strong> realiza estas comprobaciones y dime qué respuesta obtuviste. Si sale un error, copia el texto exacto. Aún no descargues un modelo: primero confirmamos que el servicio funciona.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 5 · Descargar y probar el modelo local</span>
+    <h2>Ejecutar Gemma 3 1B con Ollama</h2>
+    <p>Para empezar usaremos <code>gemma3:1b</code>, una variante pequeña de Gemma 3 disponible en la biblioteca de Ollama. Su descarga publicada ocupa aproximadamente <strong>806 MB</strong>; el tamaño puede variar al actualizarse. El modelo se ejecuta en este ordenador, sin cobrar por llamada a una API. [Referencia: <a href="https://ollama.com/library/gemma3%3A1b" target="_blank" rel="noopener">ficha oficial del modelo</a>.]</p>
+    <h3>5.1 Descarga y abre el modelo</h3>
+    <p>En la terminal de VS Code, ejecuta:</p>
+    <pre><code>ollama run gemma3:1b</code></pre>
+    <p>La primera vez Ollama descargará el modelo; espera a que termine. Luego aparecerá un indicador para escribir un mensaje. La descarga requiere conexión a Internet y espacio libre en disco.</p>
+    <h3>5.2 Haz una pregunta de prueba</h3>
+    <p>Cuando aparezca el indicador de Ollama, escribe esta pregunta y pulsa <kbd>Enter</kbd>:</p>
+    <pre><code>Explícame qué es una variable en programación en dos frases sencillas.</code></pre>
+    <p>Debe aparecer una respuesta generada por el modelo. Para cerrar la conversación de terminal escribe <code>/bye</code> y pulsa <kbd>Enter</kbd>. La aplicación de Ollama puede seguir abierta en segundo plano.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Ollama descargó <code>gemma3:1b</code> sin errores.</label>
+      <label><input type="checkbox"> Recibí una respuesta a la pregunta de prueba.</label>
+      <p><strong>Tu turno:</strong> prueba el modelo y dime si contestó. Si la descarga falla o el ordenador se queda sin recursos, para y comparte el mensaje; escogeremos una alternativa pequeña.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 6 · Servir la web con PHP</span>
+    <h2>Comprobar PHP y abrir el sitio desde localhost</h2>
+    <p>El modelo ya respondió en Ollama. Ahora comprobaremos PHP y serviremos la página desde el servidor integrado de PHP. Así podremos añadir después el endpoint que conectará el navegador con Ollama.</p>
+    <h3>6.1 Comprueba si PHP está disponible</h3>
+    <p>En VS Code, abre <strong>Terminal → Nueva terminal</strong>. Confirma que la terminal está dentro de <code>agente-estudio</code> y ejecuta:</p>
+    <pre><code>php -v</code></pre>
+    <p>Si aparece una versión de PHP, continúa. Si PowerShell dice que <code>php</code> no se reconoce, detente y comparte ese mensaje; instalaremos PHP desde la fuente oficial antes de seguir.</p>
+    <h3>6.2 Inicia el servidor local</h3>
+    <p>Primero confirma la carpeta actual:</p>
+    <pre><code>Get-Location</code></pre>
+    <p>La ruta debe terminar en <code>AGENTES\agente-estudio</code>. Si termina solo en <code>AGENTES</code> u otra carpeta, entra en la carpeta del proyecto con:</p>
+    <pre><code>Set-Location "C:\Users\carlo\Desktop\CLASES\IA\AGENTES\agente-estudio"</code></pre>
+    <p>Comprueba que <code>public</code> existe:</p>
+    <pre><code>Get-ChildItem</code></pre>
+    <p>En la lista debe aparecer <code>public</code>. Ahora, desde <code>agente-estudio</code>, ejecuta:</p>
+    <pre><code>php -S 127.0.0.1:8000 -t public</code></pre>
+    <p>Deja esta terminal abierta. Debe indicar que el servidor de desarrollo está escuchando en <code>127.0.0.1:8000</code>. Lo limitamos a tu propio ordenador; este servidor es para aprendizaje local y no debe exponerse a Internet.</p>
+    <h3>6.3 Mira la página servida por PHP</h3>
+    <p>Abre el navegador y escribe esta dirección:</p>
+    <pre><code>http://127.0.0.1:8000/</code></pre>
+    <p>Debe aparecer la misma pantalla del asistente, con estilos y JavaScript. Para detener el servidor cuando termines, vuelve a la terminal y pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> <code>php -v</code> muestra la versión instalada.</label>
+      <label><input type="checkbox"> El navegador abre la página en <code>127.0.0.1:8000</code>.</label>
+      <p><strong>Tu turno:</strong> prueba el paso y dime si ves la página servida desde localhost. Si aparece un error, copia el mensaje de la terminal.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 7 · Preparar PHP para hablar con Ollama</span>
+    <h2>Comprobar la extensión cURL</h2>
+    <p>La página ya se sirve desde PHP y el modelo ya funciona en Ollama. Para que el endpoint PHP envíe preguntas a la API local, usaremos la extensión cURL de PHP. Antes de crear código, comprobaremos que está disponible.</p>
+    <h3>7.1 Abre una segunda terminal en VS Code</h3>
+    <p>Deja abierta la terminal donde corre el servidor PHP. En VS Code selecciona <strong>Terminal → Nueva terminal</strong> para abrir otra pestaña. Ejecuta:</p>
+    <pre><code>php -m | findstr /i curl</code></pre>
+    <p>Si aparece <code>curl</code>, la extensión está habilitada y podremos crear el endpoint. Si no aparece nada, no está habilitada en esta instalación de PHP; dime el resultado y la activaremos antes de seguir. No cierres la terminal del servidor.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> En la segunda terminal aparece <code>curl</code>.</label>
+      <p><strong>Tu turno:</strong> ejecuta el comando y dime exactamente qué muestra. Después crearemos <code>public/chat.php</code> y lo conectaremos con <code>/api/chat</code> de Ollama.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 8 · Crear el endpoint PHP</span>
+    <h2>Recibir la pregunta y enviarla a Ollama</h2>
+    <p>cURL ya está habilitado. Ahora crearemos <code>public/chat.php</code>. El navegador aún no lo usará; primero probaremos el endpoint directamente desde PowerShell. El endpoint aceptará solo POST, limitará la longitud del mensaje y consultará Ollama en <code>127.0.0.1</code>.</p>
+    <h3>8.1 Crea <code>chat.php</code> en VS Code</h3>
+    <p>En el Explorador de VS Code, haz clic derecho en <code>public</code>, selecciona <strong>Nuevo archivo</strong> y escribe <code>chat.php</code>. Pega este código y guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>:</p>
+    <pre><code>&lt;?php
+header('Content-Type: application/json; charset=utf-8');
+
+function sendJson($status, $data) {
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    sendJson(405, ['error' =&gt; 'Este endpoint acepta solo POST.']);
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+if (!is_array($input)) {
+    sendJson(400, ['error' =&gt; 'El cuerpo debe ser JSON válido.']);
+}
+
+$question = trim($input['question'] ?? '');
+if ($question === '') {
+    sendJson(400, ['error' =&gt; 'Escribe una pregunta.']);
+}
+if (strlen($question) &gt; 2000) {
+    sendJson(400, ['error' =&gt; 'La pregunta supera el máximo permitido.']);
+}
+
+$payload = json_encode([
+    'model' =&gt; 'gemma3:1b',
+    'messages' =&gt; [
+        ['role' =&gt; 'user', 'content' =&gt; $question]
+    ],
+    'stream' =&gt; false
+], JSON_UNESCAPED_UNICODE);
+
+$curl = curl_init('http://127.0.0.1:11434/api/chat');
+curl_setopt_array($curl, [
+    CURLOPT_POST =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; ['Content-Type: application/json'],
+    CURLOPT_POSTFIELDS =&gt; $payload,
+    CURLOPT_CONNECTTIMEOUT =&gt; 5,
+    CURLOPT_TIMEOUT =&gt; 120
+]);
+
+$result = curl_exec($curl);
+if ($result === false) {
+    $detail = curl_error($curl);
+    curl_close($curl);
+    sendJson(502, ['error' =&gt; 'No se pudo conectar con Ollama.', 'detail' =&gt; $detail]);
+}
+
+$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+curl_close($curl);
+if ($status &lt; 200 || $status &gt;= 300) {
+    sendJson(502, ['error' =&gt; 'Ollama devolvió un error.', 'detail' =&gt; $result]);
+}
+
+$response = json_decode($result, true);
+$answer = $response['message']['content'] ?? null;
+if (!is_string($answer) || $answer === '') {
+    sendJson(502, ['error' =&gt; 'La respuesta de Ollama no tenía el formato esperado.']);
+}
+
+sendJson(200, ['reply' =&gt; $answer]);</code></pre>
+    <h3>8.2 Prueba el endpoint desde PowerShell</h3>
+    <p>Deja abierta la terminal donde corre PHP. En la segunda terminal de VS Code pega y ejecuta <strong>un bloque cada vez, en este orden</strong>. Después de cada bloque, espera a que vuelva a aparecer el prompt <code>PS ...&gt;</code> antes de pegar el siguiente. Si ves <code>&gt;&gt;</code>, pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd> para cancelar la línea incompleta y empieza de nuevo.</p>
+    <p><strong>Comando 1: construir el JSON de la pregunta.</strong></p>
+    <pre><code>$json = '{"question":"Explica que es una variable en programacion en dos frases sencillas."}'</code></pre>
+    <p><strong>Comando 2: convertirlo a bytes UTF-8.</strong></p>
+    <pre><code>$body = [System.Text.Encoding]::UTF8.GetBytes($json)</code></pre>
+    <p><strong>Comando 3: enviar el cuerpo a PHP.</strong></p>
+    <pre><code>Invoke-RestMethod -Uri "http://127.0.0.1:8000/chat.php" -Method Post -ContentType "application/json; charset=utf-8" -Body $body</code></pre>
+    <p class="callout"><strong>Por qué convertimos a bytes UTF-8:</strong> al enviar texto con tildes desde PowerShell, la codificación automática puede no coincidir con la que espera PHP. Al convertirlo explícitamente, PHP puede leer el JSON correctamente y evitar el error 400.</p>
+    <p>Debe aparecer un objeto con la propiedad <code>reply</code> y una respuesta del modelo. Esto confirma el recorrido PowerShell → PHP → Ollama → PHP. La página web aún no está conectada al endpoint; eso lo haremos en el paso siguiente.</p>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Creé y guardé <code>public/chat.php</code>.</label>
+      <label><input type="checkbox"> La prueba devolvió la propiedad <code>reply</code> con una respuesta.</label>
+      <p><strong>Tu turno:</strong> ejecuta la prueba y dime qué respuesta devuelve. Si sale error, copia el texto de PowerShell y cualquier mensaje nuevo de la terminal del servidor.</p>
+    </div>
+  </article>
+
+  <article class="step">
+    <span class="tag">PASO 9 · Conectar la página con el agente</span>
+    <h2>Enviar la pregunta desde JavaScript a PHP</h2>
+    <p>La prueba del paso 8 confirmó que PHP puede llamar a Ollama. Ahora reemplazaremos el código de <code>public/app.js</code> para que el botón envíe la pregunta a <code>chat.php</code> y muestre la respuesta real. El navegador se comunica con PHP en el mismo sitio; PHP se comunica con Ollama.</p>
+    <h3>9.1 Actualiza <code>app.js</code> en VS Code</h3>
+    <p>En VS Code abre <code>public/app.js</code>, selecciona todo con <kbd>Ctrl</kbd> + <kbd>A</kbd>, reemplázalo por este código y guarda con <kbd>Ctrl</kbd> + <kbd>S</kbd>:</p>
+    <pre><code>const form = document.querySelector("form");
+const question = document.querySelector("#question");
+const conversation = document.querySelector(".conversation");
+const sendButton = form.querySelector("button");
+
+form.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const text = question.value.trim();
+  if (!text) {
+    question.focus();
+    return;
+  }
+
+  const userMessage = document.createElement("p");
+  userMessage.className = "user-message";
+  userMessage.textContent = text;
+  conversation.appendChild(userMessage);
+
+  const status = document.createElement("p");
+  status.className = "status";
+  status.setAttribute("role", "status");
+  status.textContent = "Consultando el modelo local...";
+  conversation.appendChild(status);
+
+  sendButton.disabled = true;
+
+  try {
+    const response = await fetch("chat.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: text })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "El servidor devolvió un error.");
+    }
+
+    const assistantMessage = document.createElement("p");
+    assistantMessage.className = "assistant-message";
+    assistantMessage.textContent = data.reply;
+    conversation.appendChild(assistantMessage);
+    status.textContent = "Respuesta recibida.";
+    question.value = "";
+    question.focus();
+  } catch (error) {
+    status.textContent = "No se pudo obtener respuesta: " + error.message;
+  } finally {
+    sendButton.disabled = false;
+  }
+});</code></pre>
+    <h3>9.2 Añade estilos para las respuestas</h3>
+    <p>Abre <code>public/style.css</code> y añade al final:</p>
+    <pre><code>.user-message, .assistant-message {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.user-message { background: #e7efff; }
+.assistant-message { background: #e8f7ef; }
+.status { color: #526273; font-size: 14px; }
+button:disabled { opacity: .6; cursor: wait; }</code></pre>
+    <h3>9.3 Prueba el chat completo</h3>
+    <p>Deja abiertas Ollama y la terminal del servidor PHP. En el navegador, recarga <code>http://127.0.0.1:8000/</code>, escribe una pregunta y pulsa <strong>Enviar pregunta</strong>. Debes ver tu pregunta, el estado «Consultando el modelo local...» y luego una respuesta del agente. Si aparece error, copia el texto que se muestra debajo de la pregunta.</p>
+    <p>Cuando la respuesta aparezca correctamente, abre <code>public/index.html</code> en VS Code y cambia el texto del pie de página para que ya no indique que la aplicación está desconectada. Por ejemplo:</p>
+    <pre><code>&lt;p class="note"&gt;Modelo local conectado · Ollama + Gemma 3 1B&lt;/p&gt;</code></pre>
+    <div class="checkpoint">
+      <label><input type="checkbox"> Reemplacé <code>app.js</code> y guardé.</label>
+      <label><input type="checkbox"> Añadí los estilos a <code>style.css</code>.</label>
+      <label><input type="checkbox"> El chat de la página muestra una respuesta de Gemma.</label>
+      <p><strong>Tu turno:</strong> haz la primera pregunta desde la web y dime qué respuesta aparece.</p>
+    </div>
+  </article>
+
+  <section>
+    <h2>Registro de auditoría de la clase</h2>
+    <div class="audit"><strong>17-11-2026 · Versión 0.7</strong><br>Se adaptaron las instrucciones para que el alumnado cree y edite los archivos en Visual Studio Code; PowerShell queda para comandos y el navegador para la vista previa. Se añadió el paso 3: JavaScript valida el formulario y dibuja la pregunta con <code>textContent</code>; todavía no consulta PHP ni Ollama. El CSS se mantiene en <code>public/styles.css</code> (archivo, no carpeta). Alcance: asistente de estudio de una sola interacción, sin memoria ni herramientas. Arquitectura prevista: navegador → endpoint PHP → API local de Ollama → PHP → navegador.</div>
+    <div class="audit"><strong>Decisión de coste y seguridad</strong><br>Usaremos Ollama y un modelo ejecutado localmente; no se configurará API de pago, cuenta de proveedor ni clave. El modelo requiere descarga, espacio en disco y recursos del ordenador.</div>
+    <div class="audit"><strong>17-11-2026 · Versión 2.0</strong><br>Se simplificó el JSON de prueba y se añadió la instrucción de esperar el prompt entre comandos y cancelar con Ctrl+C si PowerShell muestra <code>&gt;&gt;</code>. El cuaderno de clase es <code>AGENTES\index.html</code>; la aplicación que sirve localhost es otro archivo en <code>agente-estudio\public\index.html</code>.</div>
+    <div class="audit"><strong>17-11-2026 · Versión 2.2</strong><br>El alumno confirmó que el chat de la página ya responde. Se registra como completada la conexión navegador → JavaScript → PHP → Ollama. Se añadió un último ajuste guiado para actualizar el pie de página, que todavía describía la maqueta como desconectada.</div>
+    <div class="audit"><strong>Estado</strong><br>Pasos 1–9 completados según el alumno. Pendiente de clase: actualizar el texto del pie de página y, después, revisar juntos el flujo y el manejo de errores.</div>
+    <p>En cada avance añadiremos: fecha, archivos tocados, qué aprendimos, qué comprobamos y qué queda pendiente. Este registro será una bitácora de clase, no una auditoría de seguridad profesional.</p>
+  </section>
+
+  <section>
+    <h2>Referencias oficiales consultadas</h2>
+    <ul>
+      <li><a href="https://ollama.com/download/windows" target="_blank" rel="noopener">Ollama: descarga oficial para Windows</a></li>
+      <li><a href="https://docs.ollama.com/api/introduction" target="_blank" rel="noopener">Ollama: introducción a la API</a></li>
+      <li><a href="https://ollama.com/library/gemma3%3A1b" target="_blank" rel="noopener">Ollama Library: modelo Gemma 3 1B, candidato para elegir tras comprobar el equipo</a></li>
+      <li><a href="https://www.php.net/manual/en/features.commandline.webserver.php" target="_blank" rel="noopener">PHP: servidor web integrado para desarrollo local</a></li>
+      <li><a href="https://www.php.net/downloads.php?os=windows" target="_blank" rel="noopener">PHP: descargas oficiales para Windows</a></li>
+      <li><a href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener">Ollama: endpoint oficial de conversación /api/chat</a></li>
+      <li><a href="https://www.php.net/manual/en/book.curl.php" target="_blank" rel="noopener">PHP: extensión cURL</a></li>
+    </ul>
+    <p><small>La disponibilidad de modelos y los requisitos de hardware pueden cambiar. Revisaremos las opciones antes de descargar.</small></p>
+  </section>
+
+</main>
+<footer>Cuaderno de aprendizaje · Clase 01 · Agentes con IA</footer>
+</body>
+</html>

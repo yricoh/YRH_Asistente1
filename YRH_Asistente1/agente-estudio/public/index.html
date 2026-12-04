@@ -1,0 +1,39 @@
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asistente de estudio</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+
+  <main class="chat-card">
+    <p class="eyebrow">AGENTE DE IA · CLASE 01</p>
+    <h1>Asistente de estudio</h1>
+    <p class="intro">Pregunta sobre programación y aprenderemos paso a paso.</p>
+    
+    <section class="conversation" aria-live="polite">
+      <p class="welcome">¡Hola! Cuando conectemos el agente, aquí aparecerán las respuestas.</p>
+    </section>
+
+    <form>
+      <label for="question">Tu pregunta</label>
+      <textarea id="question" name="question" rows="3" maxlength="500" required placeholder="Por ejemplo: ¿qué es una variable?"></textarea>
+      
+      <div class="actions-bar">
+        <button type="submit" id="send-btn">Enviar pregunta</button>
+        <button type="button" id="clear-btn" class="secondary">Borrar pregunta</button>
+        <button type="button" id="new-chat-btn" class="secondary">Nuevo chat</button>
+      </div>
+    </form>
+
+    <p class="note">Modelo local conectado · Ollama + Gemma 3 1B</p>
+    
+  </main> 
+  
+</body>
+
+</html>

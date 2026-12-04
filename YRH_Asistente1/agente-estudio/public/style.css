@@ -1,0 +1,189 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 32px 16px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #2C3E50;
+  font-family: Arial, sans-serif;
+}
+
+.chat-card {
+  width: min(100%, 680px);
+  padding: 32px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 36px rgba(91, 44, 111, 0.12);
+  border: 1px solid #FADBD8;
+}
+
+.eyebrow { 
+  color: #5B2C6F; 
+  font-size: 12px; 
+  font-weight: bold; 
+  letter-spacing: .12em; 
+}
+
+h1 { 
+  margin-bottom: 8px; 
+  color: #5B2C6F;
+}
+
+.intro, .note { 
+  color: #526273; 
+}
+
+.conversation { 
+  min-height: 140px; 
+  max-height: 400px;
+  overflow-y: auto;
+  margin: 24px 0; 
+  padding: 16px; 
+  border-radius: 12px; 
+  background: #fdf8f8; 
+  border: 1px solid #fce8e6;
+}
+
+.welcome { 
+  color: #526273; 
+}
+
+.user-message, .assistant-message {
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.user-message { 
+  background: #FADBD8; 
+  color: #2C3E50;
+  margin-left: 20px;
+}
+
+.assistant-message { 
+  background: #f4ecf7; 
+  color: #2C3E50;
+  margin-right: 20px;
+  border-left: 4px solid #5B2C6F;
+}
+
+.status { 
+  color: #5B2C6F; 
+  font-size: 14px; 
+  font-style: italic;
+}
+
+form { 
+  display: grid; 
+  gap: 12px; 
+}
+
+label {
+  font-weight: bold;
+  color: #2C3E50;
+}
+
+textarea { 
+  width: 100%; 
+  padding: 12px; 
+  border: 1px solid #D7BDE2; 
+  border-radius: 8px; 
+  font: inherit; 
+  resize: vertical; 
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #5B2C6F;
+  box-shadow: 0 0 0 3px rgba(91, 44, 111, 0.1);
+}
+
+/* Barra de botones: Grid de 3 columnas en pantallas medianas y grandes */
+.actions-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Estilos comunes para los botones */
+button { 
+  padding: 12px 8px; 
+  border: 0; 
+  border-radius: 8px; 
+  font: inherit; 
+  font-weight: bold; 
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: opacity 0.2s, transform 0.1s;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Colores de marca diferenciados */
+#send-btn {
+  background: #5B2C6F; 
+  color: white; 
+}
+
+#clear-btn {
+  background: #FADBD8;
+  color: #5B2C6F;
+  border: 1px solid #E6B0AA;
+}
+
+#new-chat-btn {
+  background: #884EA0;
+  color: white;
+}
+
+button:disabled { 
+  opacity: .5; 
+  cursor: wait; 
+}
+
+.note { 
+  margin-top: 20px;
+  margin-bottom: 0; 
+  font-size: 13px; 
+  text-align: center;
+}
+
+/* --- ADAPTABILIDAD MÓVIL (RESPONSIVE) --- */
+@media (max-width: 540px) {
+  body {
+    padding: 16px 8px;
+  }
+
+  .chat-card {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  /* En pantallas pequeñas (móviles estrechos), los botones pasan a apilarse en columna o de 2 en 2 para que no se amontonen */
+  .actions-bar {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    font-size: 14px;
+    padding: 12px;
+  }
+}
